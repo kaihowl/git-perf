@@ -59,7 +59,7 @@ jobs:
       run: sudo apt-get install libfaketime
 
     - name: Install nextest
-      uses: taiki-e/install-action@v2.90.4
+      uses: taiki-e/install-action@v2.90.7
       with:
         tool: nextest
 

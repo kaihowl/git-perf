@@ -74,12 +74,12 @@ jobs:
         fi
 
     - name: Install nextest
-      uses: taiki-e/install-action@v2.90.4
+      uses: taiki-e/install-action@v2.90.7
       with:
         tool: nextest
 
     - name: Install cargo-criterion
-      uses: taiki-e/install-action@v2.90.4
+      uses: taiki-e/install-action@v2.90.7
       with:
         tool: cargo-criterion
 
