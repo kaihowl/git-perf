@@ -51,7 +51,7 @@ jobs:
         git config --global user.email "actions@github.com"
 
     - name: Install Rust
-      uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+      uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
       with:
         toolchain: stable
 
@@ -59,7 +59,7 @@ jobs:
       run: sudo apt-get install libfaketime
 
     - name: Install nextest
-      uses: taiki-e/install-action@v2.90.4
+      uses: taiki-e/install-action@v2.90.11
       with:
         tool: nextest
 
