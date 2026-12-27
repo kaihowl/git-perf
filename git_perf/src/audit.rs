@@ -724,10 +724,10 @@ fn audit_with_data(
     // for each.
     let cov_warning = params.max_cov.and_then(|threshold| {
         let tail_cov = (tail_summary.len >= 2 && tail_summary.mean.abs() > f64::EPSILON)
-            .then(|| tail_summary.stddev / tail_summary.mean * 100.0);
+            .then_some(tail_summary.stddev / tail_summary.mean * 100.0);
         let head_raw_summary = stats::aggregate_measurements(head_raw.iter());
         let head_cov = (head_raw.len() >= 2 && head_raw_summary.mean.abs() > f64::EPSILON)
-            .then(|| head_raw_summary.stddev / head_raw_summary.mean * 100.0);
+            .then_some(head_raw_summary.stddev / head_raw_summary.mean * 100.0);
 
         let tail_exceeds = tail_cov.is_some_and(|cov| cov > threshold);
         let head_exceeds = head_cov.is_some_and(|cov| cov > threshold);
