@@ -675,10 +675,13 @@ impl PlotlyReporter {
                 ChangeDirection::Decrease => (IMPROVEMENT_COLOR, "✓ Improvement"),
             };
 
-            // Look up commit metadata (author and title) from all_commits using the changepoint index
+            // Look up commit metadata (author and title) via the commit index
+            // mapped from the change point position: cp.index is a position in
+            // the chronological measurement series, while all_commits is
+            // ordered newest first and includes commits without data.
             let (author, title) = self
                 .all_commits
-                .get(cp.index)
+                .get(commit_indices[cp.index])
                 .map(|c| (c.author.as_str(), c.title.as_str()))
                 .unwrap_or(("Unknown", "Unknown"));
 
@@ -2754,6 +2757,66 @@ mod tests {
         assert!(html.contains("xyz789"));
         assert!(html.contains("Test Author"));
         assert!(html.contains("test: commit 2"));
+    }
+
+    #[test]
+    fn test_change_point_hover_text_uses_mapped_commit() {
+        use crate::change_point::{ChangeDirection, ChangePoint};
+        use crate::data::Commit;
+
+        let mut reporter = PlotlyReporter::new();
+        // Stored newest first, with a distinct author and title per commit.
+        let commits = vec![
+            Commit {
+                commit: "dddddd444444".to_string(),
+                title: "fourth commit (newest)".to_string(),
+                author: "Author D".to_string(),
+                measurements: vec![],
+            },
+            Commit {
+                commit: "cccccc333333".to_string(),
+                title: "third commit".to_string(),
+                author: "Author C".to_string(),
+                measurements: vec![],
+            },
+            Commit {
+                commit: "bbbbbb222222".to_string(),
+                title: "second commit".to_string(),
+                author: "Author B".to_string(),
+                measurements: vec![],
+            },
+            Commit {
+                commit: "aaaaaa111111".to_string(),
+                title: "first commit (oldest)".to_string(),
+                author: "Author A".to_string(),
+                measurements: vec![],
+            },
+        ];
+        reporter.add_commits(&commits);
+
+        // Only the oldest and third commits have measurements, so the
+        // chronological series maps position 0 to commit index 3.
+        let commit_indices = vec![3, 1];
+        let change_points = vec![ChangePoint {
+            index: 0,
+            commit_sha: "aaaaaa111111".to_string(),
+            magnitude_pct: 10.0,
+            confidence: 0.9,
+            direction: ChangeDirection::Increase,
+        }];
+        reporter.add_change_point_traces_with_indices(
+            &change_points,
+            &[100.0, 110.0],
+            &commit_indices,
+            "test",
+            &[],
+        );
+
+        let html = String::from_utf8_lossy(&reporter.as_bytes()).into_owned();
+        assert!(html.contains("Author A"), "hover: {html}");
+        assert!(html.contains("first commit (oldest)"), "hover: {html}");
+        assert!(!html.contains("Author D"), "hover: {html}");
+        assert!(!html.contains("fourth commit (newest)"), "hover: {html}");
     }
 
     #[test]
